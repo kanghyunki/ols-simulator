@@ -23,8 +23,8 @@ const cell = `${pill} w-full min-w-0 justify-start`;
 const hex = (c: number) => "#" + c.toString(16).padStart(6, "0");
 // Country = last segment of the registry's `sub` ("AYPY · Jacksons Intl · PNG"); long names for the buttons
 const countryOf = (a: any): string => a.sub.split(" · ").pop();
-const COUNTRY: Record<string, string> = { PNG: "Papua New Guinea" };
-const COUNTRY_KO: Record<string, string> = { Korea: "대한민국", PNG: "파푸아뉴기니", Mozambique: "모잠비크", "Saudi Arabia": "사우디아라비아", Singapore: "싱가포르" };
+const COUNTRY: Record<string, string> = { PNG: "Papua New Guinea", "China (est.)": "China (estimates)" };
+const COUNTRY_KO: Record<string, string> = { Korea: "대한민국", PNG: "파푸아뉴기니", Mozambique: "모잠비크", "Saudi Arabia": "사우디아라비아", Singapore: "싱가포르", Japan: "일본", China: "중국", "China (est.)": "중국(추정값 포함)" };
 // Region buttons in display order (codes match the registry's `region`); regions without airports yet show a note
 const REGIONS = [["NEA", "North-east Asia", "동북아시아"], ["SEA", "South-east Asia", "동남아시아"], ["EUR", "Europe", "유럽"], ["MEA", "Middle East", "중동"], ["OCE", "Oceania", "오세아니아"],
   ["NAM", "North America", "북미"], ["SAM", "South America", "남미"], ["AFR", "Africa", "아프리카"]];
@@ -147,7 +147,7 @@ export function Simulator({ onHome }: { onHome: () => void }) {
   const surfaces = isNew ? [...OFS_SURFACES, ...OES_SURFACES] : st?.ofz ? [...SURFACES, ...OFZ_SURFACES] : SURFACES;
   const airports = Object.entries(AIRPORTS as Record<string, any>).filter(([, a]) => a.region === region && countryOf(a) === country);
   const picker = (rows: string, picked?: () => void) => <>
-    <Column label={t("Region", "지역")} rows={rows} items={REGIONS.map(([k]) => [k, regionName(k)])} value={region} onPick={(v) => { setRegion(v); setCountry(regionCountries(v)[0]); }} />
+    <Column label={t("Region", "지역")} rows={rows} items={REGIONS.map(([k]) => [k, regionName(k)])} value={region} onPick={(v) => { setRegion(v); const cs = regionCountries(v); setCountry(cs.includes("Korea") ? "Korea" : cs[0]); }} />
     <Column label={t("Country", "국가")} rows={rows} items={regionCountries(region).map((c) => [c, countryName(c)])} value={country} onPick={setCountry} empty={t("No airports yet", "아직 공항이 없습니다")} />
     <Column label={t("Airport", "공항")} rows={rows} items={airports.map(([k, a]) => [k, airportName(a) ?? k])} value={snap?.apId ?? ""} onPick={(k) => { eng.current?.switchAirport(k); picked?.(); }} />
   </>;

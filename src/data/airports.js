@@ -465,3 +465,6 @@ const AIRPORTS={
 if(typeof PNG_AIRPORTS!=='undefined') Object.assign(AIRPORTS,PNG_AIRPORTS);   // CADIP-II PNG 13개 — tools/ols/gen_registry.py 생성
 export { PNG_AIRPORTS, AIRPORTS };
 export const REGIONS=[['OCE','Oceania'],['NEA','North-east Asia'],['SEA','South-east Asia'],['MEA','Middle East']];
+// 일본·중국 — tools/jpcn/gen_jpcn.py 생성(OurAirports + OSM 활주로 도형). 다시 만들 때는 스크립트를 돌린다
+import { JPCN_AIRPORTS } from './airports-jpcn.js';
+Object.assign(AIRPORTS, JPCN_AIRPORTS);
