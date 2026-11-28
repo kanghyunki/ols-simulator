@@ -4,7 +4,7 @@
 
 See an airport's **ICAO Annex 14 obstacle limitation surfaces (OLS)** in 3D, on real terrain and buildings, right in the browser. Extend a runway or add a parallel one and watch the surfaces move, then check which hills and buildings break through.
 
-**▶ Live: https://ols-simulator.vercel.app**: no install, no sign-up.
+**▶ Live: https://ols-simulator.vercel.app**: no install, free sign-in with Google.
 
 ![OLS over the terrain at Goroka, Papua New Guinea](public/product/ols-desktop.jpg)
 
