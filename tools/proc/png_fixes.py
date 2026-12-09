@@ -44,9 +44,9 @@ P = {}   # airport → list of procedures (id, rwy, name, colour, paths)
 def add(ap, pid, rwy, name, color, paths, ops=None, extra=''): P.setdefault(ap, []).append((pid, rwy, name, color, paths, ops, extra))
 G, B, Y, V = 0x3ddc84, 0x38bdf8, 0xfacc15, 0xc084fc
 
-# BUKA (AYBK) RNAV (GNSS) RWY 04 (12 SEP 2019), var 7°E. Runway 04 is the 05 end in airports.js.
-p = Proc('AYBK', '05', 7, 10); I = p.axis(9.9)
-add('AYBK', 'RNP04', '05', 'RNAV (GNSS) RWY 04', G, [
+# BUKA (AYBK) RNAV (GNSS) RWY 04 (12 SEP 2019), var 7°E. Runway 04 as named in airports.js (AIP).
+p = Proc('AYBK', '04', 7, 10); I = p.axis(9.9)
+add('AYBK', 'RNP04', '04', 'RNAV (GNSS) RWY 04', G, [
   [fx('YBKWE', p.back(I, 41, 5), 3000), fx('YBKWI', I, 3000), fx('YBKWF', p.axis(4.8), 1700), fx('YBKWZ', p.axis(2.5), 910), p.thr],
   [fx('YBKWG', p.back(I, 111, 5), 3000), fx('YBKWI', I, 3000)], [fx('YBKWD', p.back(I, 331, 5), 3000), fx('YBKWI', I, 3000)],
   ('ma', [p.thr, fx('YBKWH', p.past(5.0), 1300, True), fx('041° 3000', p.fwd(p.past(5.0), 41, 4), 3000, True)])])

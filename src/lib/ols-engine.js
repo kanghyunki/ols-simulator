@@ -30,7 +30,11 @@ export const OES_SURFACES = [
   ['oes_horiz', 'OES horizontal', 0x5aa9e6], ['oes_sia', 'OES straight-in approach', 0x8a7bb8], ['oes_pa', 'OES precision approach', 0x22c3a6],
   ['oes_dep', 'OES instrument departure', 0xa3e635], ['oes_toc', 'OES take-off climb', 0x19b3a6],
 ];
-const COLOR = Object.fromEntries([...SURFACES, ...OFZ_SURFACES, ...OFS_SURFACES, ...OES_SURFACES].map(([k, , c]) => [k, c]));
+// Vertiport (state.vp): FAA EB 105 / 14 CFR Part 77 heliport surfaces, shown instead of the runways' OLS
+export const VP_SURFACES = [
+  ['vp_fato', 'Vertiport primary (FATO)', 0xe8e4dc], ['vp_app', 'Vertiport approach/departure', 0x2f6fe4], ['vp_trans', 'Vertiport transitional', 0xd6409f],
+];
+const COLOR = Object.fromEntries([...SURFACES, ...OFZ_SURFACES, ...OFS_SURFACES, ...OES_SURFACES, ...VP_SURFACES].map(([k, , c]) => [k, c]));
 export const ALL_KEYS = [...SURFACES, ...OFZ_SURFACES].map(([k]) => k);
 export const DEFAULT_KEYS = ALL_KEYS.filter(k => k !== 'takeoff');   // the take-off climb surface starts off (it is rarely the governing one)
 export const NEW_DEFAULT_KEYS = [...OFS_SURFACES.map(([k]) => k), 'oes_horiz', 'oes_pa'];
@@ -204,7 +208,45 @@ export function createEngine(canvas, cb) {
     if (instr) { if (r <= 3350) c(E + 45, 'OES straight-in approach', 'oes_sia'); else if (s >= -5350 && s <= L + 5350 && d <= 3705) c(E + 60, 'OES straight-in approach', 'oes_sia'); }
   }
   // Each surface on its own (min over the included runways): { key: height } — for drawing full surfaces, not just the governing one
+  // ---------- vertiport: FAA Engineering Brief 105 (2022) §2.1, 2.5 = 14 CFR Part 77 heliport surfaces ----------
+  // state.vp = { x, y, hdg, D, agl, sep }: FATO centre (local m), bearing the first approach/departure surface points to
+  // (° true), controlling dimension D (m), FATO height above the ground (rooftop), angle to the second surface (180 =
+  // reciprocal, ≥ 135). TLOF 1D, FATO 2D (= the primary surface, level at the vertiport elevation), safety area 3D.
+  // Approach/departure: from the FATO edge at the FATO's width, 8:1 for 4,000 ft (1,219 m), where it is 500 ft (152 m) wide.
+  // Transitional: 2:1 from the FATO's lateral edges and the approach edges, out to 250 ft (76 m) from the centreline.
+  const VP = { len: 1219, half: 76, app: 1 / 8, tr: 1 / 2 };
+  function vpGeo() { const v = state.vp, f = v.D, dir = a => { const r = a * Math.PI / 180; return [Math.sin(r), Math.cos(r)]; };
+    return { C: [v.x, v.y], E0: (demAt(v.x, v.y) ?? state.E) + (v.agl || 0), f, paths: [dir(v.hdg), dir(v.hdg + (v.sep || 180))] }; }
+  function vpCand(P, c) { const { C, E0, f, paths } = vpGeo(), px = P[0] - C[0], py = P[1] - C[1];
+    const uv = d => [px * d[0] + py * d[1], Math.abs(py * d[0] - px * d[1])], [u0, v0] = uv(paths[0]);
+    if (Math.abs(u0) <= f && v0 <= f) c(E0, 'Vertiport primary (FATO)', 'vp_fato');
+    if (Math.abs(u0) <= f && v0 > f && v0 <= VP.half) c(E0 + VP.tr * (v0 - f), 'Vertiport transitional', 'vp_trans');
+    paths.forEach((d, i) => { const [s, w0] = uv(d), u = s - f; if (u < 0 || u > VP.len) return;
+      const w = f + (VP.half - f) * u / VP.len, h = E0 + VP.app * u;
+      if (w0 <= w) c(h, 'Vertiport approach/departure ' + (i + 1), 'vp_app');
+      else if (w0 <= VP.half) c(h + VP.tr * (w0 - w), 'Vertiport transitional', 'vp_trans'); }); }
+  // Exact planes: FATO square, per path an approach trapezoid and two transitional triangles, the FATO's side ribbons
+  function buildVp() { const { C, E0, f, paths } = vpGeo(), hi = E0 + VP.app * VP.len, ht = E0 + VP.tr * (VP.half - f);
+    const at = (d, u, v, h) => [C[0] + d[0] * u - d[1] * v, h, -(C[1] + d[1] * u + d[0] * v)];
+    const parts = { vp_fato: [], vp_app: [], vp_trans: [] }, edges = [];
+    const poly = (k, ps) => { for (let i = 1; i < ps.length - 1; i++) parts[k].push(...ps[0], ...ps[i], ...ps[i + 1]); ps.forEach((p, i) => edges.push(...p, ...ps[(i + 1) % ps.length])); };
+    const d0 = paths[0]; poly('vp_fato', [at(d0, -f, -f, E0), at(d0, f, -f, E0), at(d0, f, f, E0), at(d0, -f, f, E0)]);
+    for (const sg of [-1, 1]) poly('vp_trans', [at(d0, -f, sg * f, E0), at(d0, f, sg * f, E0), at(d0, f, sg * VP.half, ht), at(d0, -f, sg * VP.half, ht)]);
+    for (const d of paths) { const u1 = f + VP.len;
+      poly('vp_app', [at(d, f, -f, E0), at(d, u1, -VP.half, hi), at(d, u1, VP.half, hi), at(d, f, f, E0)]);
+      for (const sg of [-1, 1]) poly('vp_trans', [at(d, f, sg * f, E0), at(d, f, sg * VP.half, ht), at(d, u1, sg * VP.half, hi)]); }
+    for (const k in parts) { if (!state.surf.has(k)) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(parts[k], 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: COLOR[k], transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false })); G.add(m); L.surf.push(m); }
+    const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(edges, 3));
+    const gl = new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35, depthWrite: false })); G.add(gl); L.grid.push(gl); }
+  // The view centre as a vertiport site; on a building the FATO goes on its roof (agl = roof height over the ground at the centre)
+  function vpHere() { const x = ctl.target.x, y = -ctl.target.z, g = demAt(x, y) ?? state.E;
+    const inside = (p) => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; };
+    const o = L.obsList.find(o => !o.b.t && o.b.p.length > 2 && inside(o.b.p));
+    return { x: Math.round(x), y: Math.round(y), agl: o ? Math.max(0, +(o.top - g).toFixed(1)) : 0 }; }
+
   function olsAll(P, rws) { const o = {};
+    if (state.vp) { vpCand(P, (hh, n, k) => { if (!(k in o) || hh < o[k]) o[k] = hh; }); return o; }
     for (const rw of rws) { if (!rw.on) continue; olsCand(P, rw, (hh, n, k) => { if (!(k in o) || hh < o[k]) o[k] = hh; }); }
     // With several runways the inner horizontal is their union: the conical starts at its outer edge, so a runway's
     // conical must not show inside another runway's inner horizontal
@@ -216,6 +258,7 @@ export function createEngine(canvas, cb) {
     return o; }
   // Combined OLS = minimum over the included runways
   function ols(P, rws, allow) { let best = null;
+    if (state.vp) { vpCand(P, (h, name, key) => { if (allow && !allow.has(key)) return; if (!best || h < best.h) best = { h, name, key }; }); return best; }
     for (const rw of rws) { if (!rw.on) continue; const r = olsR(P, rw, allow); if (r && (!best || r.h < best.h)) best = r; }
     return best; }
 
@@ -424,6 +467,7 @@ export function createEngine(canvas, cb) {
 
   function buildSurfaces(rwsEx, rwsExt) {
     clear(L.surf); clear(L.grid);
+    if (state.vp) { buildVp(); return; }
     const sets = scen() === 'cmp' ? [[rwsEx, null], [rwsExt, 0xcc785c]] : [[scen() === 'ex' ? rwsEx : rwsExt, null]];
     for (const [rws, uni] of sets) {
       const ex = extent(rws), step = 80, { nx, ny, H } = sampleGrid(ex, step, rws);
@@ -512,21 +556,24 @@ export function createEngine(canvas, cb) {
       } catch (e) { return; }
       const n = geo.attributes.position.count, col = new Float32Array(n * 3), bid = new Float32Array(n).fill(L.obsList.length);
       const nb = nzOn('noiseBld') ? bandAt(lnAt(NZ.grid, cx, cy)) : -1;   // noise 3D: buildings take their Lden band colour
-      if (nb >= 0) tmp.set(noiseBands()[nb][3]).convertSRGBToLinear(); else tmp.setHex(nzOn('noiseBld') ? 0x6b675f : pen > 0 ? 0xe0443e : 0xb8b2a8); for (let i = 0; i < n; i++) { col[3 * i] = tmp.r; col[3 * i + 1] = tmp.g; col[3 * i + 2] = tmp.b; }
+      if (nb >= 0) tmp.set(noiseBands()[nb][3]).convertSRGBToLinear(); else tmp.setHex(nzOn('noiseBld') ? 0x6b675f : pen > 0 && !state.clean ? 0xe0443e : 0xb8b2a8); for (let i = 0; i < n; i++) { col[3 * i] = tmp.r; col[3 * i + 1] = tmp.g; col[3 * i + 2] = tmp.b; }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('bid', new THREE.BufferAttribute(bid, 1));
       L.obsList.push({ b, h, g, top, r, pen }); geos.push(geo); });
     if (!geos.length) return;
     L.obs = new THREE.Mesh(mergeGeometries(geos, false), new THREE.MeshLambertMaterial({ vertexColors: true })); G.add(L.obs); }
-  function buildRunways(rwsEx, rwsExt) { clear(L.rwy);
-    const strip = (a, b, eA, eB, color) => { const n = 8, g = new THREE.PlaneGeometry(1, 1, n, 1), p = g.attributes.position;
+  function buildRunways(rwsEx, rwsExt) { clear(L.rwy); if (state.clean) return;   // clean: imagery only (video plates)
+    const strip = (a, b, eA, eB, color) => { const Lb0 = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(8, Math.ceil(Lb0 / 30)), g = new THREE.PlaneGeometry(1, 1, n, 1), p = g.attributes.position;   // a vertex every 30 m, set on the highest ground across the strip, so the terrain does not show through
       const U = [b[0] - a[0], b[1] - a[1]], Lb = Math.hypot(U[0], U[1]); U[0] /= Lb; U[1] /= Lb; const N = [-U[1], U[0]];
       for (let j = 0; j < 2; j++) for (let i = 0; i <= n; i++) { const t = i / n, d = (j ? -1 : 1) * 22.5, x = a[0] + U[0] * Lb * t + N[0] * d, y = a[1] + U[1] * Lb * t + N[1] * d;
-        const z = eA + (eB - eA) * t, g0 = demAt(x, y); p.setXYZ(j * (n + 1) + i, x, Math.max(z, g0 ?? z) + 1.5, -y); }
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); G.add(m); L.rwy.push(m); };
+        const z = eA + (eB - eA) * t, xc = a[0] + U[0] * Lb * t, yc = a[1] + U[1] * Lb * t, g0 = Math.max(demAt(x, y) ?? -1e9, demAt(xc, yc) ?? -1e9, demAt(2 * xc - x, 2 * yc - y) ?? -1e9); p.setXYZ(j * (n + 1) + i, x, Math.max(z, g0) + 1.5, -y); }
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); G.add(m); L.rwy.push(m); };   // depth bias: the ground mesh never cuts through the strip
     rwsEx.forEach((rw, i) => { const rwE = rwsExt[i];
       if (scen() !== 'ex') { if (state.extA[i] > 0) strip(rwE.A, rw.baseA, rw.eA, rw.eA, 0xe8a55a); if (state.extB[i] > 0) strip(rw.baseB, rwE.B, rw.eB, rw.eB, 0xe8a55a); }
       strip(rw.baseA, rw.baseB, rw.eA, rw.eB, rw.on ? 0xe8e4dc : 0x6b675f); });
-    if (scen() !== 'ex') rwsExt.slice(rwsEx.length).forEach(rw => strip(rw.A, rw.B, rw.eA, rw.eB, 0xe8a55a)); }   // added parallel runways
+    if (scen() !== 'ex') rwsExt.slice(rwsEx.length).forEach(rw => strip(rw.A, rw.B, rw.eA, rw.eB, 0xe8a55a));   // added parallel runways
+    if (state.vp) { const { C, E0, f, paths: [d] } = vpGeo();   // safety area 3D, FATO 2D, TLOF 1D, flat at the vertiport elevation
+      [[1.5 * f, 0x3a3f47], [f, 0xcfcac0], [f / 2, 0xe8a55a]].forEach(([r, color], i) => { const g = new THREE.PlaneGeometry(2 * r, 2 * r); g.rotateX(-Math.PI / 2); g.rotateY(-Math.atan2(d[0], d[1]));
+        g.translate(C[0], E0 + 0.4 + i * 0.2, -C[1]); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); G.add(m); L.rwy.push(m); }); } }
 
   // Instrument procedures (src/data/procedures.js): each leg a straight line at its chart altitude, drawn as a curtain down to
   // the ground (densest at the path) so the height over terrain reads, and a labelled marker per fix. Labels live in the scene (not G) so the
@@ -709,16 +756,16 @@ export function createEngine(canvas, cb) {
     return T; }
   async function buildNoise() {
     const c = noiseCfg(); if (!c || !state.noise) { if (nzCv.width) { nzCv.width = 0; K.b = null; scheduleSync(); } return; }
-    const key = [APID, scen(), state.extA.join(), state.extB.join(), parKey(), AP._on.join(''), JSON.stringify(c)].join('|');
+    const st = +state.noiseStep || 100, key = [APID, scen(), state.extA.join(), state.extB.join(), parKey(), AP._on.join(''), JSON.stringify(c), st].join('|');   // noiseStep: finer grid for report figures (a narrow contour drawn on a 100 m grid looks twisted)
     if (key === NZ.key) { if (!nzCv.width && NZ.grid) drawNoise(); return; }
     NZ.key = key; const run = ++NZ.run; NZ.busy = true; NZ.progress = 0; emit();
     const jobs = []; for (const [ac] of c.fleet) for (const m of ['A', 'D']) jobs.push([ac, m]);
     for (let i = 0; i < jobs.length; i++) { noiseTable(...jobs[i]); NZ.progress = (i + 1) / (jobs.length + 1); emit(); await new Promise(r => setTimeout(r, 0)); if (run !== NZ.run) return; }
-    const rws = frames(scen() !== 'ex'), ends = rws.flatMap(f => [f.A, f.B]), m = 20000;   // the 55 dB contour stays inside
+    const rws = frames(scen() !== 'ex'), ends = rws.flatMap(f => [f.A, f.B]), m = st < 100 ? 8000 : 20000;   // the 55 dB contour stays inside
     const ex = { x1: Math.min(...ends.map(q => q[0])) - m, x2: Math.max(...ends.map(q => q[0])) + m, y1: Math.min(...ends.map(q => q[1])) - m, y2: Math.max(...ends.map(q => q[1])) + m };
-    NZ.grid = lden(noiseTracks(c), c.fleet, ex, 100);
+    NZ.grid = lden(noiseTracks(c), c.fleet, ex, st);
     // band areas (km²)
-    const B = noiseBands(), area = B.map(() => 0); for (const v of NZ.grid.L) { for (let b = B.length - 1; b >= 0; b--) if (v >= B[b][0]) { area[b] += 0.01; break; } }
+    const B = noiseBands(), area = B.map(() => 0); for (const v of NZ.grid.L) { for (let b = B.length - 1; b >= 0; b--) if (v >= B[b][0]) { area[b] += st * st / 1e6; break; } }
     NZ.bands = B.map((b, i) => ({ lo: b[0], ko: b[1], en: b[2], color: b[3], km2: +area[i].toFixed(1) }));
     NZ.busy = false; NZ.progress = 1; drawNoise(); emit(); }
   function drawNoise() { const ex = L.groundEx, g = NZ.grid; if (!ex || !g) return; const B = noiseBands();
@@ -764,7 +811,7 @@ export function createEngine(canvas, cb) {
   function sync() { if (!alive || !AP) return;
     const rwsEx = frames(false), rwsExt = frames(true), rws = scen() === 'ext' ? rwsExt : rwsEx;
     const kG = APID + '|' + (AP.dem ? 1 : 0); if (K.g !== kG) { K.g = kG; buildGround(); K.t = null; K.o = null; }   // terrain arrived after the first draw: obstacles' ground heights must be rebuilt too
-    const k0 = [APID, scen(), state.extA.join(','), state.extB.join(','), parKey(), state.E, state.ofz ? 1 : 0, state.rev, AP._on.join('')].join('|');
+    const k0 = [APID, scen(), state.extA.join(','), state.extB.join(','), parKey(), state.E, state.ofz ? 1 : 0, state.rev, AP._on.join(''), JSON.stringify(state.vp)].join('|');
     const kS = k0 + '|' + [...state.surf].sort().join(',');
     if (K.s !== kS) { K.s = kS; buildSurfaces(rwsEx, rwsExt); }
     if (K.r !== k0) { K.r = k0; buildRunways(rwsEx, rwsExt); }
@@ -773,7 +820,7 @@ export function createEngine(canvas, cb) {
     const kT = k0 + '|' + state.pen, kB = kT + '|' + state.base;
     if (K.t !== kT) { K.t = kT; buildOverlay(rwsEx, rwsExt); K.b = null; }
     if (K.b !== kB || texPending) { K.b = kB; buildBase(); } else if (hiPending) buildHi();
-    const kN = [k0, state.noise, JSON.stringify(state.noiseCfg)].join('|'); if (K.n !== kN) { K.n = kN; buildNoise(); }
+    const kN = [k0, state.noise, JSON.stringify(state.noiseCfg), state.noiseStep].join('|'); if (K.n !== kN) { K.n = kN; buildNoise(); }
     const kP = [k0, state.proc.join(','), G.scale.y, AP.dem ? 1 : 0, state.gap].join('|'); if (K.p !== kP) { K.p = kP; buildProcs(); } }
   function scheduleSync() { if (syncQueued) return; syncQueued = true; requestAnimationFrame(() => { syncQueued = false; sync(); }); }
   function fit(kind) { if (!AP) return;
@@ -831,5 +878,5 @@ export function createEngine(canvas, cb) {
   const probe = { noiseEdge: () => noiseEdge(), noiseGrid: () => NZ.grid, dem: (x, y) => demAt(x, y), ols: (x, y) => ols([x, y], frames(true)), xy: (lat, lon) => LL(AP, [lat, lon]), cam: (x, y, h, tx, ty) => { state.rot = false; camera.position.set(x, h, -y); ctl.target.set(tx, 0, -ty); ctl.update(); }, rws: () => frames(false).map(f => ({ A: f.A, B: f.B, eA: f.eA, eB: f.eB })), demInfo: () => AP.dem && { src: AP.dem.src, dx: AP.dem.dx, dy: AP.dem.dy, nx: AP.dem.nx, ny: AP.dem.ny } };
   const noiseEdge = () => { const g = NZ.grid; if (!g) return null; let m = -1e9; for (let i = 0; i < g.nx; i++) m = Math.max(m, g.L[i], g.L[(g.ny - 1) * g.nx + i]); for (let j = 0; j < g.ny; j++) m = Math.max(m, g.L[j * g.nx], g.L[j * g.nx + g.nx - 1]); return +m.toFixed(1); };
   const debug = () => ({ hi: { on: hiU.hiOn.value, rect: hiU.hiRect.value.toArray().map(Math.round), w: hiCv.width, h: hiCv.height, img: hiCv.width ? hiCv.toDataURL('image/jpeg', .4) : null, mat: !!L.ground?.material.onBeforeCompile }, planes: planes.map(p => ({ T: p.seq.map(q => Math.round(q.tr.T)), gap: p.seq.map(q => +q.gap.toFixed(1)), live: p.live })), aircraft: [...acs.values()].map(a => ({ key: a.key, age: Math.round(a.age), pos: [a.x, a.y, a.z].map(Math.round), kt: Math.round(a.v / KT), g: a.g })), simT: Math.round(simT), pending: texPending, K: { ...K }, texW: texCv.width, texH: texCv.height, hsW: hsCv.width, tex: texCv.toDataURL('image/jpeg', .5), hs: hsCv.width ? hsCv.toDataURL('image/jpeg', .5) : null });
-  return { switchAirport, set, setExt, setRunway, fit, resize, destroy, snapshot, stats, debug, probe };
+  return { switchAirport, set, setExt, setRunway, fit, resize, destroy, snapshot, stats, debug, probe, vpHere };
 }

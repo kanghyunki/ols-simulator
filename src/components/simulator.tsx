@@ -6,10 +6,10 @@ import { LangButton } from "@/components/lang-button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PROCEDURES, PROC_NOTES } from "@/data/procedures.js";
 import { useT } from "@/lib/lang";
-import { createEngine, AIRPORTS, SURFACES as _S, OFZ_SURFACES as _O, ALL_KEYS as _K, DEFAULT_KEYS as _D, OFS_SURFACES as _F, OES_SURFACES as _E, NEW_DEFAULT_KEYS as _N } from "@/lib/ols-engine.js";
+import { createEngine, AIRPORTS, SURFACES as _S, OFZ_SURFACES as _O, ALL_KEYS as _K, DEFAULT_KEYS as _D, OFS_SURFACES as _F, OES_SURFACES as _E, NEW_DEFAULT_KEYS as _N, VP_SURFACES as _V } from "@/lib/ols-engine.js";
 type Surf = [string, string, number];
 const SURFACES = _S as unknown as Surf[], OFZ_SURFACES = _O as unknown as Surf[], ALL_KEYS = _K as string[], DEFAULT_KEYS = _D as string[];
-const OFS_SURFACES = _F as unknown as Surf[], OES_SURFACES = _E as unknown as Surf[], NEW_DEFAULT_KEYS = _N as string[];
+const OFS_SURFACES = _F as unknown as Surf[], OES_SURFACES = _E as unknown as Surf[], NEW_DEFAULT_KEYS = _N as string[], VP_SURFACES = _V as unknown as Surf[];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Engine = ReturnType<typeof createEngine>;
@@ -32,10 +32,11 @@ const REGIONS = [["NEA", "North-east Asia", "동북아시아"], ["SEA", "South-e
 const SURF_KO: Record<string, string> = { "Runway strip": "착륙대", Approach: "진입표면", "Take-off climb": "이륙상승표면", Transitional: "전이표면", "Inner horizontal": "수평표면",
   Conical: "원추표면", "Inner approach": "내부진입표면", "Inner transitional": "내부전이표면", "Balked landing": "착륙복행표면",
   "OFS approach": "진입표면", "OFS transitional": "전이표면", "OFS inner approach": "내부진입표면", "OFS inner transitional": "내부전이표면", "OFS balked landing": "착륙복행표면",
-  "OES horizontal": "수평표면", "OES straight-in approach": "직진입 계기접근표면", "OES precision approach": "정밀접근표면", "OES instrument departure": "계기출발표면", "OES take-off climb": "이륙상승표면" };
+  "OES horizontal": "수평표면", "OES straight-in approach": "직진입 계기접근표면", "OES precision approach": "정밀접근표면", "OES instrument departure": "계기출발표면", "OES take-off climb": "이륙상승표면",
+  "Vertiport primary (FATO)": "버티포트 기본표면(FATO)", "Vertiport approach/departure": "버티포트 진입·출발표면", "Vertiport transitional": "버티포트 전이표면" };
 const TAG_KO: Record<string, string> = { Building: "건물", "Communications tower": "통신탑", Mast: "철탑", Tower: "탑", Chimney: "굴뚝", "Water tower": "급수탑",
   Lighthouse: "등대", Windmill: "풍차", "Power pylon": "송전탑", "Wind turbine": "풍력발전기" };
-const surfKo = (n: string) => n.replace(new RegExp(`^(${Object.keys(SURF_KO).join("|")})`), (m) => SURF_KO[m]);
+const surfKo = (n: string) => n.replace(new RegExp(`^(${Object.keys(SURF_KO).map((k) => k.replace(/[()]/g, "\\$&")).join("|")})`), (m) => SURF_KO[m]);
 const tagKo = (n: string) => n.replace(/^(.*?)( \(assumed height\))?$/, (_, a, b) => (TAG_KO[a] ?? a) + (b ? " (높이 가정)" : ""));
 const regionCountries = (region: string) => [...new Set(Object.values(AIRPORTS as Record<string, any>).filter((a) => a.region === region).map(countryOf))].sort();
 
@@ -54,6 +55,27 @@ const TABS: [Tab, string, string, React.ReactNode][] = [
 
 function H({ children }: { children: React.ReactNode }) { return <div className="mt-5 mb-2 text-[13px] font-semibold text-white first:mt-0">{children}</div>; }
 function Note({ children }: { children: React.ReactNode }) { return <p className="mt-1.5 max-w-[250px] text-[10.5px] leading-snug text-white/40">{children}</p>; }
+// one day of Port Moresby flights from the OAG 2026 schedule (tools/sched/pmia_day.py): time, A/D, flight, type, other airport, seats
+function Sched({ t }: { t: (en: string, kr: string) => string }) {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => { fetch("/data/sched_PMIA.json").then((r) => r.json()).then(setD).catch(() => {}); }, []);
+  if (!d) return null;
+  const hrs = Array.from({ length: 24 }, (_, h) => d.rows.filter((r: any) => +r[0].slice(0, 2) === h).length), max = Math.max(...hrs);
+  return <>
+    <div className="mt-3 text-[11px] text-white/50">{t(`Schedule · ${d.day} (busiest day, ${d.rows.length} flights)`, `운항 시간표 · ${d.day} (최다 운항일, ${d.rows.length}편)`)}</div>
+    <div className="mt-1 flex h-8 max-w-[250px] items-end gap-px">{hrs.map((n, h) => <div key={h} title={`${h}:00 · ${n}`} className="flex-1 rounded-sm bg-white/30" style={{ height: `${(n / max) * 100}%` }} />)}</div>
+    <div className="flex max-w-[250px] justify-between font-mono text-[9px] text-white/35"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div className="mt-1 max-h-56 max-w-[250px] overflow-y-auto rounded border border-white/10">
+      <table className="w-full font-mono text-[10.5px] text-white/75"><tbody>
+        {d.rows.map((r: any, i: number) => <tr key={i} className="odd:bg-white/5">
+          <td className="px-1.5 py-0.5">{r[0]}</td><td className={r[1] === "A" ? "text-sky-300" : "text-amber-300"}>{r[1] === "A" ? t("ARR", "도착") : t("DEP", "출발")}</td>
+          <td>{r[2]}</td><td className="text-white/50">{r[3]}</td><td className="pr-1.5 text-right">{r[1] === "A" ? `${r[4]}→` : `→${r[4]}`}</td></tr>)}
+      </tbody></table>
+    </div>
+    <Note>{t(`OAG 2026 schedule: ${d.year.toLocaleString()} movements a year (${d.perDay} a day); multi-stop flights counted once. Runway and procedure per flight are not in the data.`,
+      `OAG 2026 운항 시간표 기준 연 ${d.year.toLocaleString()}회(하루 평균 ${d.perDay}회)이며, 여러 구간을 거치는 편은 한 번만 셌습니다. 편별 사용 활주로와 절차는 자료에 없습니다.`)}</Note>
+  </>;
+}
 const fmt = (v: number, d = 1) => v.toFixed(d);
 
 // One level of the Region → Country → Airport picker: a short scrolling list that keeps its selection in view
@@ -319,7 +341,29 @@ export function Simulator({ onHome }: { onHome: () => void }) {
                   </label>
                 </div>; })}
             </div>
-            {st.scen !== "ex" && (
+            <div className="mb-2">
+              <div className="mt-3 text-[11px] text-white/45">{t("Vertiport (FAA EB 105)", "버티포트 (FAA EB 105)")}</div>
+              {!st.vp ? <Button size="xs" className={cell} onClick={() => { const h = eng.current?.vpHere(); if (h) set({ vp: { ...h, hdg: 0, D: 15, sep: 180 }, surf: VP_SURFACES.map(([k]) => k), showEx: false }); }}>{t("+ Vertiport at the view centre", "+ 화면 가운데에 버티포트")}</Button>
+                : (() => { const v = st.vp, upd = (q: Record<string, number>) => set({ vp: { ...v, ...q } });
+                  const row = (label: string, k: string, min: number, max: number, step: number, unit: string) => <label key={k} className="mt-1 flex items-center gap-1.5 text-[11px] text-white/60">
+                    <span className="w-[72px]">{label}</span>
+                    <input type="range" min={min} max={max} step={step} value={v[k]} onChange={(e) => upd({ [k]: +e.target.value })} className="w-24 accent-white" />
+                    <span className="font-mono whitespace-nowrap text-white/80">{v[k]} {unit}</span></label>;
+                  return <div className="flex flex-col">
+                    <div className="flex items-center gap-1.5">
+                      <Button size="xs" className={cell + " flex-1"} onClick={() => { const h = eng.current?.vpHere(); if (h) upd(h); }}>{t("Move to view centre", "화면 가운데로 옮기기")}</Button>
+                      <button className="text-white/35 hover:text-white/80" title={t("Remove", "삭제")} onClick={() => set({ vp: null, surf: DEFAULT_KEYS })}>×</button>
+                    </div>
+                    {row(t("Path bearing", "경로 방위"), "hdg", 0, 359, 1, "°")}
+                    {row(t("2nd path", "둘째 경로"), "sep", 135, 180, 5, "°")}
+                    {row(t("Aircraft D", "기체 크기 D"), "D", 8, 25, 0.5, "m")}
+                    {row(t("Height AGL", "지상 높이"), "agl", 0, 200, 1, "m")}
+                    <div className="mt-1 font-mono text-[10.5px] text-white/50">TLOF {v.D} · FATO {2 * v.D} · {t("safety area", "안전구역")} {3 * v.D} m</div>
+                    <Note>{t("FAA Engineering Brief 105 (2022), 14 CFR Part 77 heliport surfaces: primary surface = FATO (2D) at the vertiport elevation; approach/departure 8:1 from the FATO edge to 1,219 m, widening to 152 m; transitional 2:1 out to 76 m from the centreline. Placed on a building, the FATO sits on its roof. Shown instead of the runways' OLS; buildings and terrain are checked against these surfaces.",
+                      "FAA EB 105(2022), 14 CFR Part 77 헬리포트 표면 기준입니다. 기본표면 = FATO(2D), 버티포트 표고에서 수평. 진입·출발표면은 FATO 끝에서 8:1 경사로 1,219 m까지, 폭은 152 m까지 넓어집니다. 전이표면은 2:1 경사로 중심선에서 76 m까지입니다. 건물 위에 놓으면 FATO를 옥상 높이에 둡니다. 버티포트를 놓으면 활주로 OLS 대신 이 표면으로 건물·지형 침투를 판정합니다.")}</Note>
+                  </div>; })()}
+            </div>
+            {st.scen !== "ex" && !st.vp && (
               <Toggle size="sm" className={pill} pressed={!!st.showEx} onPressedChange={(v) => set({ showEx: v })}><span className="size-1.5 rounded-full bg-[#cc785c]" />{t("Existing", "기존 OLS 비교")}</Toggle>
             )}
             <Note>{t("Click a runway end to extend it; both ends can be extended at once. The new threshold is assumed at the existing end\u2019s elevation. \u201c+ ∥\u201d adds a parallel runway, centred on its reference, on the chosen side at the given centreline spacing; its length defaults to the reference runway. Threshold elevations are copied from the reference. \u201cExisting\u201d overlays the existing OLS (orange) for comparison.",
@@ -360,6 +404,7 @@ export function Simulator({ onHome }: { onHome: () => void }) {
               </ToggleGroup>
               <Toggle size="sm" className={pill} pressed={!!st?.follow} onPressedChange={(v) => set({ follow: v })}>{t("Follow an aircraft", "항공기 따라가기")}</Toggle>
             </div>
+            {snap?.apId === "PMIA" && <Sched t={t} />}
             <Note>{(PROC_NOTES as Record<string, string>)[snap?.apId ?? ""]} {t("Approaches at chart minimum altitudes, flown as straight legs; DME arcs drawn through intermediate points. Orange: missed approach, flown by departures; ≈ points approximate (2.5 % minimum climb). Aircraft fly at typical approach and climb speeds, sped up by the playback factor.", "차트 최저고도로 그린 접근경로이며, 지점 사이는 직선, DME 호는 중간점으로 그렸습니다. 주황: 실패접근(이륙기가 따라 비행), ≈ 표시 지점은 근사값(최소 상승률 2.5 %). 항공기는 통상 접근·상승 속도로 날며, 재생 속도만큼 빨리 갑니다.")}</Note>
           </> : <Note>{t("No flight procedures for this airport yet. Available: Incheon, Gimpo, Jeju, Gimhae.", "이 공항은 아직 비행절차 자료가 없습니다. 지금은 인천·김포·제주·김해에 있습니다.")}</Note>)}
 
@@ -455,7 +500,7 @@ export function Simulator({ onHome }: { onHome: () => void }) {
           </div>
         ) : <div className="mt-2 text-white/45 max-md:hidden">{t("Move over a surface or a building.", "표면이나 건물 위에 마우스를 올려 보세요.")}</div>}
         <div className="mt-5 space-y-1 max-md:mt-2 max-md:flex max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 max-md:space-y-0">
-          {surfaces.filter(([k]) => surf.has(k)).map(([k, label, c]) => <div key={k} className="flex items-center gap-2"><span className="h-[2px] w-5" style={{ background: hex(c) }} /><span style={{ color: hex(c) }}>{sn(label)}</span></div>)}
+          {(st?.vp ? VP_SURFACES : surfaces).filter(([k]) => surf.has(k)).map(([k, label, c]) => <div key={k} className="flex items-center gap-2"><span className="h-[2px] w-5" style={{ background: hex(c) }} /><span style={{ color: hex(c) }}>{sn(label)}</span></div>)}
           {st?.scen === "cmp" && <div className="flex items-center gap-2"><span className="h-[2px] w-5 bg-[#cc785c]" /><span className="text-[#cc785c]">{t("Extended OLS", "연장 후 OLS")}</span></div>}
         </div>
       </div>

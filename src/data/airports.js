@@ -41,104 +41,104 @@ const PNG_AIRPORTS={
     assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1720m(AIP 계열, OSM 도형 1719m) · 폭 28.0m.<br>· 표고: AD 15.0m(OSM ele 태그), 시단 표고는 GEDTM30 지면고 샘플(2.9/13.1m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYTK 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYTK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYVN:{
-    name:'바니모', sub:'AYVN · Vanimo · PNG', region:'OCE', E:3.0, code:3,
+    name:'바니모', sub:'AYVN · Vanimo · PNG', region:'OCE', E:5.8, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYVN.bin',x0:-17253.28,y0:-17127.02,dx:30,dy:30,nx:1151,ny:1142,s:0.1,zmax:787,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'12/30', nameA:'12', nameB:'30', len:1760,
-       llA:[-2.6880140,141.2973999], llB:[-2.6993551,141.3109485], eA:3.0, eB:7.5, cwyA:60, cwyB:60}
+      {id:'12/30', nameA:'12', nameB:'30', len:1962,
+       llA:[-2.6880056,141.2973833], llB:[-2.6993667,141.3109472], eA:3.71, eB:5.78, cwyA:90, cwyB:150}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2560,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1760m(AIP 계열, OSM 도형 1960m) · 폭 26.0m.<br>· 표고: AD 3.0m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(3.0/7.5m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYVN 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYVN.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:2762,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1962×30m, PCN 30/F/B/Z/U, 경사 0.11%. CWY 150(12 이륙)·90(30 이륙), strip 2112×90, RESA 90×90(12). RWY 12 시단 앞 90m 포장(이설시단). 방향별 TORA/LDA [불확실].<br>· 표고: AD 5.8m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYVN.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYWK:{
-    name:'웨왁', sub:'AYWK · Wewak · PNG', region:'OCE', E:5.8, code:3,
+    name:'웨왁', sub:'AYWK · Wewak · PNG', region:'OCE', E:4.6, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYWK.bin',x0:-17277.1,y0:-16693.19,dx:30,dy:30,nx:1152,ny:1113,s:0.1,zmax:536,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'10/28', nameA:'28', nameB:'10', len:1595,
-       llA:[-3.5854730,143.6759082], llB:[-3.5819786,143.6619194], eA:4.6, eB:4.6, cwyA:60, cwyB:60}
+      {id:'10/28', nameA:'28', nameB:'10', len:1600,
+       llA:[-3.5854500,143.6758889], llB:[-3.5819722,143.6619444], eA:4.57, eB:4.57, cwyA:0, cwyB:0}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2395,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1595m(AIP 계열, OSM 도형 1602m) · 폭 30.0m.<br>· 표고: AD 5.8m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(4.6/4.6m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYWK 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYWK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:2400,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1600×30m, PCN 40/F/C/X/U, Level, SWY·CWY Nil. 시단 표고 미기재 → AD 표고(15ft) 사용. TORA·ASDA 1720(시단 너머 60m 포함), LDA 1660, strip 1720×90. TODA [불확실].<br>· 표고: AD 4.6m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYWK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYMO:{
-    name:'마누스 모모테', sub:'AYMO · Momote · Manus · PNG', region:'OCE', E:3.7, code:4,
+    name:'마누스 모모테', sub:'AYMO · Momote · Manus · PNG', region:'OCE', E:4.9, code:4,
     osm:null, dem:null, demFile:{url:'dem/AYMO.bin',x0:-16842.3,y0:-17473.03,dx:30,dy:30,nx:1123,ny:1165,s:0.1,zmax:97,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'16/34', nameA:'34', nameB:'16', len:1870,
-       llA:[-2.0716956,147.4275996], llB:[-2.0540959,147.4214458], eA:1.7, eB:1.5, cwyA:60, cwyB:60}
+      {id:'16/34', nameA:'34', nameB:'16', len:1980,
+       llA:[-2.0713361,147.4274694], llB:[-2.0544750,147.4215806], eA:5.0, eB:5.0, cwyA:150, cwyB:150}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2670,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1870m(AIP 계열, OSM 도형 2063m) · 폭 45.0m.<br>· 표고: AD 3.7m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(1.7/1.5m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYMO 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 4 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYMO.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:2780,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1980×45m, PCN 50/F/C/X/U 그루빙, Level. CWY 150 양쪽, strip 2100×150, RESA 90×90 양쪽. TORA/ASDA/LDA 1980, TODA 2130.<br>· 표고: AD 4.9m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 4 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYMO.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYKV:{
-    name:'카비엥', sub:'AYKV · Kavieng · PNG', region:'OCE', E:2.1, code:3,
+    name:'카비엥', sub:'AYKV · Kavieng · PNG', region:'OCE', E:4.6, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYKV.bin',x0:-17185.13,y0:-16980.69,dx:30,dy:30,nx:1146,ny:1133,s:0.1,zmax:97,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'12/30', nameA:'12', nameB:'30', len:1704,
-       llA:[-2.5751176,150.8019530], llB:[-2.5838120,150.8142746], eA:3.9, eB:4.3, cwyA:60, cwyB:60}
+      {id:'12/30', nameA:'12', nameB:'30', len:2204,
+       llA:[-2.5749889,150.8017917], llB:[-2.5863806,150.8179250], eA:4.3, eB:4.5, cwyA:210, cwyB:210}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2504,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1704m(AIP 계열, OSM 도형 1674m) · 폭 30.0m.<br>· 표고: AD 2.1m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(3.9/4.3m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYKV 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYKV.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:3004,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 2204×30m(CADIP-1 연장 반영), PCN 56/F/D/X/U 그루빙, Level. SWY 60·CWY 210 양쪽, strip 2444×150, RESA 90×60 양쪽. ASDA 2264, TODA 2324.<br>· 표고: AD 4.6m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYKV.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYMD:{
-    name:'마당', sub:'AYMD · Madang · PNG', region:'OCE', E:6.1, code:3,
+    name:'마당', sub:'AYMD · Madang · PNG', region:'OCE', E:5.5, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYMD.bin',x0:-17249.7,y0:-16699.23,dx:30,dy:30,nx:1150,ny:1114,s:0.1,zmax:941,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'07/25', nameA:'25', nameB:'07', len:1577,
-       llA:[-5.2069405,145.7945407], llB:[-5.2105440,145.7810155], eA:1.6, eB:5.1, cwyA:60, cwyB:60}
+      {id:'07/25', nameA:'25', nameB:'07', len:1450,
+       llA:[-5.2070361,145.7940944], llB:[-5.2103917,145.7814944], eA:1.2, eB:5.4, cwyA:0, cwyB:0}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2377,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1577m(AIP 계열, OSM 도형 1551m) · 폭 32.0m.<br>· 표고: AD 6.1m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(1.6/5.1m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYMD 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYMD.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:2250,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1450×30m(AD 3.12). 3.13 선언거리 TORA 1570·strip 1570은 양쪽 시단 너머 60m 선회 노드를 포함한 값 — AIP 시단 좌표 간 거리 1444m가 1450과 맞음. PCN 40/F/C/X/U. SWY·CWY 없음, RESA 양쪽 없음, LDA 1510.<br>· 표고: AD 5.5m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYMD.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYGA:{
-    name:'고로카', sub:'AYGA · Goroka · PNG', region:'OCE', E:1610.0, code:3,
+    name:'고로카', sub:'AYGA · Goroka · PNG', region:'OCE', E:1606.3, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYGA.bin',x0:-16581.43,y0:-17444.12,dx:30,dy:30,nx:1108,ny:1165,s:0.1,zmax:3277,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'17R/35L', nameA:'35L', nameB:'17R', len:1646,
-       llA:[-6.0924139,145.3921236], llB:[-6.0753372,145.3906522], eA:1551.8, eB:1604.4, cwyA:60, cwyB:60}
+      {id:'17R/35L', nameA:'35L', nameB:'17R', len:1900,
+       llA:[-6.0924556,145.3921611], llB:[-6.0753417,145.3906611], eA:1555.0, eB:1606.0, cwyA:210, cwyB:0}
     ],
-    bgRwy:["17L/35R"], ext:null, fitAll:9000, fitRwy:2446,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1646m(AIP 계열, OSM 도형 1895m) · 폭 30.0m.<br>· 표고: AD 1610.0m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(1551.8/1604.4m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYGA 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYGA.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.<br>· 보조 활주로 17L/35R 는 배경 표시만(OLS 미계산).'
+    bgRwy:["17L/35R"], ext:null, fitAll:9000, fitRwy:2700,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 주 활주로 17R/35L 1900×30m, PCN 35/F/C/X/U, 경사 2.7%. SWY 60·CWY 210(17R 이륙), strip 2020×150, RESA 90×60(17R). 일방향 운영(35L 착륙, 17R 이륙). 보조 17L/35R 1431×18m(PCN 14, 35R 이설시단 60m)은 배경 표시만.<br>· 표고: AD 1606.3m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYGA.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.<br>· 보조 활주로 17L/35R 는 배경 표시만(OLS 미계산).'
   },
   AYKI:{
-    name:'키웅가', sub:'AYKI · Kiunga · PNG', region:'OCE', E:26.8, code:2,
+    name:'키웅가', sub:'AYKI · Kiunga · PNG', region:'OCE', E:31.1, code:2,
     osm:null, dem:null, demFile:{url:'dem/AYKI.bin',x0:-17009.79,y0:-16653.58,dx:30,dy:30,nx:1134,ny:1111,s:0.1,zmax:82,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'07/25', nameA:'07', nameB:'25', len:1125,
-       llA:[-6.1267298,141.2773558], llB:[-6.1239520,141.2865674], eA:25.0, eB:34.9, cwyA:60, cwyB:60}
+      {id:'07/25', nameA:'07', nameB:'25', len:1200,
+       llA:[-6.1268806,141.2768306], llB:[-6.1237389,141.2872111], eA:23.0, eB:31.0, cwyA:60, cwyB:60}
     ],
     bgRwy:[], ext:null, fitAll:9000, fitRwy:2200,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1125m(AIP 계열, OSM 도형 1065m) · 폭 미상m.<br>· 표고: AD 26.8m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(25.0/34.9m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYKI 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 2 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYKI.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1200×23m, PCN 16/F/C/Y/U, Level. CWY 60 양쪽. TORA/ASDA/LDA 1200, TODA 1260. Strip [불확실].<br>· 표고: AD 31.1m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 2 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYKI.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYHK:{
-    name:'킴베 호스킨스', sub:'AYHK · Hoskins · Kimbe · PNG', region:'OCE', E:20.1, code:4,
+    name:'킴베 호스킨스', sub:'AYHK · Hoskins · Kimbe · PNG', region:'OCE', E:29.9, code:4,
     osm:null, dem:null, demFile:{url:'dem/AYHK.bin',x0:-17197.84,y0:-17142.6,dx:30,dy:30,nx:1147,ny:1143,s:0.1,zmax:1278,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'12/30', nameA:'12', nameB:'30', len:2025,
-       llA:[-5.4578506,150.4009167], llB:[-5.4694735,150.4135115], eA:3.3, eB:25.6, cwyA:60, cwyB:60}
+      {id:'12/30', nameA:'12', nameB:'30', len:1900,
+       llA:[-5.4578500,150.4008889], llB:[-5.4694806,150.4135306], eA:5.0, eB:30.0, cwyA:60, cwyB:60}
     ],
-    bgRwy:[], ext:null, fitAll:11000, fitRwy:2825,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 2025m(AIP 계열, OSM 도형 1897m) · 폭 30.0m.<br>· 표고: AD 20.1m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(3.3/25.6m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYHK 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 4 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYHK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:11000, fitRwy:2700,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1900×30m, PCN 30/F/C/X/U, 경사 1.2%. TORA·ASDA 1960. CWY(12: 180, 30: 150)·strip(2020)·LDA는 AIP 표 칸이 섞여 [불확실] — CWY는 기존 60m 가정 유지.<br>· 표고: AD 29.9m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 4 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYHK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYBK:{
-    name:'부카', sub:'AYBK · Buka · PNG', region:'OCE', E:3.4, code:3,
+    name:'부카', sub:'AYBK · Buka · PNG', region:'OCE', E:3.0, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYBK.bin',x0:-17092.39,y0:-17016.77,dx:30,dy:30,nx:1140,ny:1136,s:0.1,zmax:463,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'05/23', nameA:'05', nameB:'23', len:1562,
-       llA:[-5.4271263,154.6675822], llB:[-5.4177793,154.6781646], eA:3.3, eB:2.4, cwyA:60, cwyB:60}
+      {id:'04/22', nameA:'04', nameB:'22', len:1559,
+       llA:[-5.4270139,154.6674750], llB:[-5.4175194,154.6779361], eA:3.1, eB:1.9, cwyA:0, cwyB:60}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2362,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1562m(AIP 계열, OSM 도형 1563m) · 폭 미상m.<br>· 표고: AD 3.4m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(3.3/2.4m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYBK 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYBK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:2359,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 04/22 1559×30m(AIP 명칭; 이전 05/23은 OSM 기준), PCN 30/F/C/X/U, 경사 0.08%. CWY 60(22 시단 너머, RWY 04 이륙용), strip 1619×90, RESA 양쪽 없음, TODA 1619.<br>· 표고: AD 3.0m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYBK.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
   AYGN:{
-    name:'알로타우 거니', sub:'AYGN · Gurney · Alotau · PNG', region:'OCE', E:26.8, code:3,
+    name:'알로타우 거니', sub:'AYGN · Gurney · Alotau · PNG', region:'OCE', E:25.0, code:3,
     osm:null, dem:null, demFile:{url:'dem/AYGN.bin',x0:-17458.12,y0:-16689.04,dx:30,dy:30,nx:1164,ny:1113,s:0.1,zmax:1113,src:"GEDTM30 (OpenLandMap, CC BY 4.0), bare-earth DTM, EGM2008"},
     rwys:[
-      {id:'09/27', nameA:'09', nameB:'27', len:1690,
-       llA:[-10.3089364,150.3266169], llB:[-10.3123556,150.3441132], eA:24.9, eB:10.5, cwyA:60, cwyB:60}
+      {id:'09/27', nameA:'09', nameB:'27', len:1960,
+       llA:[-10.3089194,150.3265694], llB:[-10.3123528,150.3441056], eA:25.02, eB:10.67, cwyA:120, cwyB:120}
     ],
-    bgRwy:[], ext:null, fitAll:9000, fitRwy:2490,
-    assume:'· 시단 좌표는 <b>OSM 활주로 도형 끝점</b>(주축 근사, AIP 공식 좌표 아님). 활주로 1690m(AIP 계열, OSM 도형 1953m) · 폭 30.0m.<br>· 표고: AD 26.8m(AIP 계열(포털 Task 3)), 시단 표고는 GEDTM30 지면고 샘플(24.9/10.5m) · CWY 60m <b>가정</b> — PNG AIP AD 2 AYGN 값으로 교체 권장.<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYGN.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
+    bgRwy:[], ext:null, fitAll:9000, fitRwy:2760,
+    assume:'· 시단 좌표·시단 표고·활주로 제원은 <b>PNG AIP AD 3 (01 OCT 2026)</b> 값(WGS-84, docs/aip/PNG_AIP_AD3_10공항_261126.md). 활주로 1960×30m, PCN 50/F/C/X/U, 경사 0.74%. SWY 60·CWY 120×90 양쪽, strip 2200×90, RESA 86×60(09)·90×60(27). ASDA 2020, TODA 2080.<br>· 표고: AD 25.0m(AIP).<br>· OLS 제원: Annex 14 Tab.4-1 code 3 비정밀(NPA) 기준. 지형: <b>GEDTM30</b>(OpenLandMap, 30m 지면고, CC BY 4.0) — 이 공항을 열 때만 내려받음(dem/AYGN.bin).<br>· 건물: OSM height/levels 태그 보유분만(지방 도시라 태그 드묾 → 건물 검토는 참고용). 확장 시나리오 미설정.'
   },
 };
 // ============================================================
