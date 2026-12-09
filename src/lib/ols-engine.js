@@ -662,10 +662,19 @@ export function createEngine(canvas, cb) {
         return [x, ft * 0.3048, -y, spd(ft), false]; });
       const app = pr.paths.find(p => !p.ma), ma = pr.paths.find(p => p.ma), base = { pr, end: pr.rwy, hex: pr.color, color: rgb(pr.color) };
       let land = null, dep = null;
-      if (app) { const n = legPts(app, spdA); n.push([...on(300), 140 * KT, true]);            // touchdown 300 m past the threshold, then roll out
+      if (app) { const n = legPts(app, spdA), Q = n[n.length - 1], td = on(300), dh = Q[1] - e;
+        // circling (the MAPt high over the field, e.g. Mt Hagen RNAV A): break off to the extended centre line at up to
+        // 1,000 ft above the runway, then a 3° final, instead of diving from the MAPt to the touchdown point
+        if (dh > Math.hypot(Q[0] - td[0], Q[2] - td[2]) * Math.tan(6 * Math.PI / 180)) { const h = Math.min(dh, 300), F = h / Math.tan(3 * Math.PI / 180);
+          const [fx, , fz] = on(300 - F); n.push([fx, e + h, fz, spdA((e + h) / 0.3048), false]); }
+        n.push([...on(300), 140 * KT, true]);            // touchdown 300 m past the threshold, then roll out
         for (let j = 1; j <= 6; j++) n.push([...on(300 + 250 * j), 140 * KT + (15 - 140 * KT) * j / 6, true]); land = { ...base, kind: 'arr', tr: track(n) }; }
       if (ma) { const n = []; for (let j = 0; j <= 6; j++) n.push([...on(300 * j), 1 + 79 * j / 6, true]);   // roll 1 800 m, lift off at ~155 kt
         const tr = track([...n, ...legPts(ma, spdD, 1)]); dep = { ...base, kind: 'dep', hex: 0xf5a524, color: rgb(0xf5a524), tr, clear: tr.t[6] + Math.max(0, rw.L - 1800) / 80 + 1 }; }   // clear: s until it is past the runway end
+      // state.oneUse (video capture): one stream per procedure, arrivals or departures only ('arr' / 'dep', true = the
+      // procedure's own role, else arrivals), so a runway never has a landing and a take-off at once
+      const only = state.oneUse === true ? pr.ops || 'arr' : state.oneUse;
+      if (only) { const l = only === 'arr' ? land : dep; if (l) fly([l], k * 41); return; }
       if (pr.ops === 'arr' || pr.ops === 'dep') { const key = ri + pr.ops, l = pr.ops === 'arr' ? land : dep;
         if (l) { if (!runs.has(key)) runs.set(key, { seq: [], off: k * 41 }); runs.get(key).seq.push(l); } }
       else { if (land) fly([land], k * 41); if (dep) fly([dep], k * 41 + 60); } });
@@ -791,12 +800,14 @@ export function createEngine(canvas, cb) {
   function buildNoise3d() {
     WV.em.forEach(e => { e.sh.forEach(m => { scene.remove(m); m.material.dispose(); }); scene.remove(e.dot); }); WV.em = []; if (!nzOn('noise3d')) return;
     const c = noiseCfg(), ac = [...c.fleet].sort((a, b) => b[1] - a[1])[0][0], FT = 0.3048;
-    noiseTracks(c).sort((a, b) => b.n - a.n).slice(0, 8).forEach((tr, i) => {
+    // state.oneUse (video capture): the busiest arrival and departure only, half a cycle apart, so they never share the runway
+    const tks = noiseTracks(c).sort((a, b) => b.n - a.n), pick = state.oneUse ? [tks.find(t => t.mode === 'A'), tks.find(t => t.mode !== 'A')].filter(Boolean) : tks.slice(0, 8);
+    pick.forEach((tr, i) => {
       const prof = ANP[ac][tr.mode === 'A' ? 'app' : 'dep'].map(q => [q[0] * FT, q[1] * FT]);
       const s0 = tr.mode === 'A' ? -12000 : 0, s1 = tr.mode === 'A' ? 0 : 12000;
       const sh = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(WV.geo, waveMat()); m.visible = false; m.renderOrder = 2; scene.add(m); return { m, t0: -1e9 }; });
       const dot = (WV.plane || (WV.plane = buildAircraft(B738))).clone(); dot.scale.setScalar(4); dot.rotation.y = Math.atan2(tr.uy, tr.ux); scene.add(dot);   // AIRTRIX model, nose along the track
-      WV.em.push({ tr, prof, s0, s1, sh: sh.map(o => o.m), st: sh, dot, ph: i * 5.6, k: 0, next: 0 }); }); }
+      WV.em.push({ tr, prof, s0, s1, sh: sh.map(o => o.m), st: sh, dot, ph: state.oneUse ? i * 22.5 : i * 5.6, k: 0, next: 0 }); }); }
   const profH = (prof, s) => { for (let i = 1; i < prof.length; i++) if (s <= prof[i][0] || i === prof.length - 1) { const [x1, h1] = prof[i - 1], [x2, h2] = prof[i]; return Math.max(0, h1 + (h2 - h1) * Math.min(1, Math.max(0, (s - x1) / ((x2 - x1) || 1)))); } return 0; };
   function waves(now) { if (!WV.em.length) return; const t = now / 1000, zex = G.scale.y, B = noiseBands(), g = NZ.grid, L0 = B[state.noiseFrom || 0][0], LIFE = 7, GAP = LIFE / 4;   // slow, sparse rings: about 7 s from source to the outer contour
     for (const e of WV.em) { const { tr } = e, f = ((t + e.ph) % 45) / 45, s = e.s0 + (e.s1 - e.s0) * f, x = tr.x + tr.ux * s, y = tr.y + tr.uy * s, H = profH(e.prof, s);   // true scale (not exaggerated), so a shell meets the ground where the sound does
@@ -816,12 +827,12 @@ export function createEngine(canvas, cb) {
     if (K.s !== kS) { K.s = kS; buildSurfaces(rwsEx, rwsExt); }
     if (K.r !== k0) { K.r = k0; buildRunways(rwsEx, rwsExt); }
     const kz = k => nzOn(k) ? NZ.key + '|' + (state.noiseFrom || 0) : '', kO = k0 + '|' + state.bldH + '|' + state.obs + '|' + kz('noiseBld'); if (K.o !== kO) { K.o = kO; buildObstacles(rws); }
-    const k3s = kz('noise3d'); if (K.z !== k3s) { K.z = k3s; buildNoise3d(); }
+    const k3s = kz('noise3d') + '|' + state.oneUse; if (K.z !== k3s) { K.z = k3s; buildNoise3d(); }
     const kT = k0 + '|' + state.pen, kB = kT + '|' + state.base;
     if (K.t !== kT) { K.t = kT; buildOverlay(rwsEx, rwsExt); K.b = null; }
     if (K.b !== kB || texPending) { K.b = kB; buildBase(); } else if (hiPending) buildHi();
     const kN = [k0, state.noise, JSON.stringify(state.noiseCfg), state.noiseStep].join('|'); if (K.n !== kN) { K.n = kN; buildNoise(); }
-    const kP = [k0, state.proc.join(','), G.scale.y, AP.dem ? 1 : 0, state.gap].join('|'); if (K.p !== kP) { K.p = kP; buildProcs(); } }
+    const kP = [k0, state.proc.join(','), G.scale.y, AP.dem ? 1 : 0, state.gap, state.oneUse].join('|'); if (K.p !== kP) { K.p = kP; buildProcs(); } }
   function scheduleSync() { if (syncQueued) return; syncQueued = true; requestAnimationFrame(() => { syncQueued = false; sync(); }); }
   function fit(kind) { if (!AP) return;
     const procs = (PROCEDURES[APID] || []).filter(p => state.proc.includes(p.id));
@@ -832,8 +843,8 @@ export function createEngine(canvas, cb) {
     const r = kind === 'rwy' ? AP.fitRwy : AP.fitAll, ax = frames(false)[0], c = Wp(ax, ax.L / 2, 0);
     ctl.target.set(c[0], state.E * G.scale.y, -c[1]); camera.position.set(c[0] - r * .9, state.E * G.scale.y + r * .8, -c[1] + r * .9); ctl.update(); }
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  let last = performance.now();
-  function loop() { if (!alive) return; const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
+  let last = performance.now(), vNow = null;   // vNow: virtual clock for video capture (probe.tick steps it; the loop then stops advancing time)
+  function loop() { if (!alive) return; const real = performance.now(), now = vNow ?? real, dt = vNow == null ? Math.min(.1, (real - last) / 1000) : 0; last = real;
     flyPlanes(dt); ctl.update(); waves(now); renderer.render(scene, camera); requestAnimationFrame(loop); }   // the aircraft move the camera when it follows one, before the controls settle it
 
   // ---------- picking: obstacle → its clearance, otherwise the OLS limit at that point ----------
@@ -875,7 +886,7 @@ export function createEngine(canvas, cb) {
 
   resize(); loop();
   // console probes for terrain checks: __ols.probe.dem(x, y), __ols.probe.ols(x, y), __ols.probe.xy(lat, lon), __ols.probe.cam(x, y, h, tx, ty)
-  const probe = { noiseEdge: () => noiseEdge(), noiseGrid: () => NZ.grid, dem: (x, y) => demAt(x, y), ols: (x, y) => ols([x, y], frames(true)), xy: (lat, lon) => LL(AP, [lat, lon]), cam: (x, y, h, tx, ty) => { state.rot = false; camera.position.set(x, h, -y); ctl.target.set(tx, 0, -ty); ctl.update(); }, rws: () => frames(false).map(f => ({ A: f.A, B: f.B, eA: f.eA, eB: f.eB })), demInfo: () => AP.dem && { src: AP.dem.src, dx: AP.dem.dx, dy: AP.dem.dy, nx: AP.dem.nx, ny: AP.dem.ny } };
+  const probe = { tick: (dt) => { vNow = (vNow ?? performance.now()) + dt * 1000; flyPlanes(dt); }, noiseEdge: () => noiseEdge(), noiseGrid: () => NZ.grid, dem: (x, y) => demAt(x, y), ols: (x, y) => ols([x, y], frames(true)), xy: (lat, lon) => LL(AP, [lat, lon]), cam: (x, y, h, tx, ty) => { state.rot = false; camera.position.set(x, h, -y); ctl.target.set(tx, 0, -ty); ctl.update(); }, rws: () => frames(false).map(f => ({ A: f.A, B: f.B, eA: f.eA, eB: f.eB })), demInfo: () => AP.dem && { src: AP.dem.src, dx: AP.dem.dx, dy: AP.dem.dy, nx: AP.dem.nx, ny: AP.dem.ny } };
   const noiseEdge = () => { const g = NZ.grid; if (!g) return null; let m = -1e9; for (let i = 0; i < g.nx; i++) m = Math.max(m, g.L[i], g.L[(g.ny - 1) * g.nx + i]); for (let j = 0; j < g.ny; j++) m = Math.max(m, g.L[j * g.nx], g.L[j * g.nx + g.nx - 1]); return +m.toFixed(1); };
   const debug = () => ({ hi: { on: hiU.hiOn.value, rect: hiU.hiRect.value.toArray().map(Math.round), w: hiCv.width, h: hiCv.height, img: hiCv.width ? hiCv.toDataURL('image/jpeg', .4) : null, mat: !!L.ground?.material.onBeforeCompile }, planes: planes.map(p => ({ T: p.seq.map(q => Math.round(q.tr.T)), gap: p.seq.map(q => +q.gap.toFixed(1)), live: p.live })), aircraft: [...acs.values()].map(a => ({ key: a.key, age: Math.round(a.age), pos: [a.x, a.y, a.z].map(Math.round), kt: Math.round(a.v / KT), g: a.g })), simT: Math.round(simT), pending: texPending, K: { ...K }, texW: texCv.width, texH: texCv.height, hsW: hsCv.width, tex: texCv.toDataURL('image/jpeg', .5), hs: hsCv.width ? hsCv.toDataURL('image/jpeg', .5) : null });
   return { switchAirport, set, setExt, setRunway, fit, resize, destroy, snapshot, stats, debug, probe, vpHere };
